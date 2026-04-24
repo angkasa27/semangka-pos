@@ -18,7 +18,7 @@ import {
   upsertFruit
 } from "./lib/pos-store";
 
-type TabId = "cashier" | "displays" | "fruits" | "reports";
+type TabId = "cashier" | "classic" | "displays" | "fruits" | "reports";
 
 type Notice = {
   kind: "success" | "error";
@@ -27,6 +27,102 @@ type Notice = {
 
 const STORAGE_KEY = "fruit-pos-state-v1";
 const PARK_COLORS = ["amber", "mango", "lime", "ocean", "rose", "plum", "cocoa", "sky", "mint", "sand"];
+
+function Icon({
+  name,
+  className
+}: {
+  name: "grid" | "store" | "box" | "leaf" | "chart" | "cart" | "clock" | "wallet" | "tag" | "plus" | "spark";
+  className?: string;
+}) {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const
+  };
+
+  return (
+    <svg className={className ?? "icon"} viewBox="0 0 24 24" aria-hidden="true">
+      {name === "grid" ? (
+        <>
+          <rect x="3" y="3" width="7" height="7" rx="1.5" {...common} />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" {...common} />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" {...common} />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" {...common} />
+        </>
+      ) : null}
+      {name === "store" ? (
+        <>
+          <path d="M4 10h16" {...common} />
+          <path d="M6 10v9h12v-9" {...common} />
+          <path d="M4 10l1.5-5h13L20 10" {...common} />
+          <path d="M9 19v-4h6v4" {...common} />
+        </>
+      ) : null}
+      {name === "box" ? (
+        <>
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z" {...common} />
+          <path d="M12 12l8-4.5" {...common} />
+          <path d="M12 12v9" {...common} />
+          <path d="M12 12L4 7.5" {...common} />
+        </>
+      ) : null}
+      {name === "leaf" ? (
+        <>
+          <path d="M19 4c-7 0-12 5-12 12 0 2 1 4 3 4 7 0 12-5 12-12 0-2-1-4-3-4Z" {...common} />
+          <path d="M8 16c2-3 5-5 9-7" {...common} />
+        </>
+      ) : null}
+      {name === "chart" ? (
+        <>
+          <path d="M4 19h16" {...common} />
+          <path d="M7 16v-5" {...common} />
+          <path d="M12 16V8" {...common} />
+          <path d="M17 16v-9" {...common} />
+        </>
+      ) : null}
+      {name === "cart" ? (
+        <>
+          <circle cx="9" cy="19" r="1.5" {...common} />
+          <circle cx="18" cy="19" r="1.5" {...common} />
+          <path d="M3 5h2l2.4 9h10.9L21 8H7.4" {...common} />
+        </>
+      ) : null}
+      {name === "clock" ? (
+        <>
+          <circle cx="12" cy="12" r="8" {...common} />
+          <path d="M12 8v5l3 2" {...common} />
+        </>
+      ) : null}
+      {name === "wallet" ? (
+        <>
+          <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 16.5v-9Z" {...common} />
+          <path d="M4 9h16" {...common} />
+          <circle cx="16.5" cy="14" r="1" fill="currentColor" />
+        </>
+      ) : null}
+      {name === "tag" ? (
+        <>
+          <path d="M11 4H5v6l8 8 6-6-8-8Z" {...common} />
+          <circle cx="7.5" cy="7.5" r="1" fill="currentColor" />
+        </>
+      ) : null}
+      {name === "plus" ? (
+        <>
+          <path d="M12 5v14" {...common} />
+          <path d="M5 12h14" {...common} />
+        </>
+      ) : null}
+      {name === "spark" ? (
+        <>
+          <path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z" {...common} />
+        </>
+      ) : null}
+    </svg>
+  );
+}
 
 function loadState(): PosState {
   const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -67,10 +163,18 @@ function AppHeader({
 }) {
   const tabs: Array<{ id: TabId; label: string }> = [
     { id: "cashier", label: "Kasir" },
+    { id: "classic", label: "POS Classic" },
     { id: "displays", label: "Display" },
     { id: "fruits", label: "Buah" },
     { id: "reports", label: "Laporan" }
   ];
+  const tabIcons: Record<TabId, Parameters<typeof Icon>[0]["name"]> = {
+    cashier: "grid",
+    classic: "store",
+    displays: "box",
+    fruits: "leaf",
+    reports: "chart"
+  };
 
   return (
     <header className="shell-header">
@@ -96,6 +200,7 @@ function AppHeader({
             onClick={() => setTab(entry.id)}
             type="button"
           >
+            <Icon name={tabIcons[entry.id]} className="tab-icon" />
             {entry.label}
           </button>
         ))}
@@ -169,6 +274,13 @@ export default function App() {
   const activeDisplays = useMemo(
     () => state.displays.filter((display) => display.isActive).sort((left, right) => left.name.localeCompare(right.name)),
     [state.displays]
+  );
+  const classicHighlights = useMemo(
+    () =>
+      [...activeDisplays]
+        .sort((left, right) => right.pricePerKg - left.pricePerKg)
+        .slice(0, 4),
+    [activeDisplays]
   );
   const report = useMemo(() => getDailyReport(state, getTodayDateKey()), [state]);
   const selectedDisplay = state.displays.find((display) => display.id === selectedDisplayId) ?? null;
@@ -454,6 +566,220 @@ export default function App() {
                   <strong>{formatCurrency(draft.total)}</strong>
                   <span>Terakhir aktif {formatDateTime(draft.updatedAt)}</span>
                 </button>
+              ))}
+            </div>
+          </section>
+        </main>
+      ) : null}
+
+      {tab === "classic" ? (
+        <main className="classic-layout">
+          <section className="panel classic-menu-panel">
+            <div className="panel-heading">
+              <div>
+                <p className="eyebrow">Katalog kasir</p>
+                <h2>Display aktif yang siap dijual.</h2>
+              </div>
+              <span className="badge">{activeDisplays.length} item</span>
+            </div>
+
+            <div className="classic-toolbar">
+              <div className="classic-chip">
+                <Icon name="spark" className="small-icon" />
+                Favorit hari ini
+              </div>
+              <div className="classic-chip subtle">
+                <Icon name="tag" className="small-icon" />
+                Harga live
+              </div>
+            </div>
+
+            <div className="classic-grid">
+              {activeDisplays.map((display) => {
+                const fruit = state.fruits.find((entry) => entry.id === display.fruitId);
+                const isSelected = display.id === selectedDisplayId;
+
+                return (
+                  <button
+                    key={display.id}
+                    type="button"
+                    className={isSelected ? "classic-product is-selected" : "classic-product"}
+                    onClick={() => setSelectedDisplayId(display.id)}
+                  >
+                    <div className="classic-product-top">
+                      <span className="product-badge">{fruit?.code ?? "BHG"}</span>
+                      <Icon name="tag" className="small-icon" />
+                    </div>
+                    <strong>{display.name}</strong>
+                    <span>{fruit?.name ?? "Buah"} · {display.stockNote}</span>
+                    <em>{formatCurrency(display.pricePerKg)}/kg</em>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="panel classic-ticket-panel">
+            <div className="panel-heading">
+              <div>
+                <p className="eyebrow">Tiket transaksi</p>
+                <h2>{activeDraft ? "Pesanan aktif" : "Belum ada pesanan"}</h2>
+              </div>
+              <button className="ghost-button icon-button" type="button" onClick={() => setState(createDraft(state))}>
+                <Icon name="plus" className="small-icon" />
+                Draft baru
+              </button>
+            </div>
+
+            <div className="classic-selected">
+              <div>
+                <span className="eyebrow">Display terpilih</span>
+                <strong>{selectedDisplay?.name ?? "Pilih display"}</strong>
+                <p>{selectedDisplay ? `${selectedDisplay.stockNote} · ${formatCurrency(selectedDisplay.pricePerKg)}/kg` : "Belum ada buah dipilih"}</p>
+              </div>
+              <Icon name="cart" className="section-icon" />
+            </div>
+
+            <div className="classic-input-row">
+              <label>
+                Berat (kg)
+                <input value={weightKg} onChange={(event) => setWeightKg(event.target.value)} inputMode="decimal" />
+              </label>
+              <label>
+                Harga aktif
+                <input value={quickPrice} onChange={(event) => setQuickPrice(event.target.value)} inputMode="numeric" />
+              </label>
+            </div>
+
+            <div className="classic-action-row">
+              <button className="secondary-button icon-button" type="button" onClick={handleQuickPriceSave}>
+                <Icon name="tag" className="small-icon" />
+                Ubah harga
+              </button>
+              <button className="primary-button icon-button" type="button" onClick={handleAddItem}>
+                <Icon name="plus" className="small-icon" />
+                Tambah item
+              </button>
+            </div>
+
+            {activeDraft && activeDraft.items.length > 0 ? (
+              <ul className="classic-ticket-list">
+                {activeDraft.items.map((item) => (
+                  <li key={item.id}>
+                    <div>
+                      <strong>{item.displayName}</strong>
+                      <span>
+                        {formatWeight(item.weightKg)} · {formatCurrency(item.pricePerKg)}/kg
+                      </span>
+                    </div>
+                    <div className="draft-item-actions">
+                      <strong>{formatCurrency(item.subtotal)}</strong>
+                      <button type="button" onClick={() => setState(removeDraftItem(state, activeDraft.id, item.id))}>
+                        Hapus
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="classic-empty">
+                <Icon name="cart" className="section-icon muted-icon" />
+                <p>Pilih display di kiri, lalu tambahkan hasil timbang ke tiket transaksi.</p>
+              </div>
+            )}
+          </section>
+
+          <section className="panel classic-side-panel">
+            <div className="panel-heading">
+              <div>
+                <p className="eyebrow">Aksi cepat</p>
+                <h2>Ringkas, fokus, dan mudah dipindai.</h2>
+              </div>
+            </div>
+
+            <div className="classic-summary-stack">
+              <div className="classic-summary-card">
+                <div>
+                  <span>Total aktif</span>
+                  <strong>{formatCurrency(activeDraft?.total ?? 0)}</strong>
+                </div>
+                <Icon name="wallet" className="section-icon" />
+              </div>
+
+              <div className="classic-summary-card subtle-card">
+                <div>
+                  <span>Transaksi parkir</span>
+                  <strong>{parkedDrafts.length}</strong>
+                </div>
+                <Icon name="clock" className="section-icon" />
+              </div>
+            </div>
+
+            <label className="classic-payment">
+              Uang tunai
+              <input value={cashReceived} onChange={(event) => setCashReceived(event.target.value)} inputMode="numeric" />
+            </label>
+
+            <button className="primary-button icon-button full-width" type="button" onClick={handleCheckout}>
+              <Icon name="wallet" className="small-icon" />
+              Bayar & cetak struk
+            </button>
+
+            <div className="classic-park-box">
+              <div className="classic-park-header">
+                <span>Parkir transaksi</span>
+                <Icon name="clock" className="small-icon" />
+              </div>
+              <div className="park-colors">
+                {PARK_COLORS.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    aria-label={`Parkir warna ${color}`}
+                    className={`color-chip tone-${color}`}
+                    onClick={() => handleParkDraft(color)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="classic-queue">
+              <div className="classic-queue-header">
+                <span>Transaksi parkir terbaru</span>
+                <button className="ghost-button compact-button" type="button" onClick={() => setTab("cashier")}>
+                  Buka semua
+                </button>
+              </div>
+              {parkedDrafts.slice(0, 4).map((draft) => (
+                <button
+                  key={draft.id}
+                  type="button"
+                  className={`classic-queue-item tone-${getDisplayTone(draft.color)}`}
+                  onClick={() => setState(setActiveDraft(state, draft.id))}
+                >
+                  <div>
+                    <strong>{formatCurrency(draft.total)}</strong>
+                    <span>{draft.items.length} item</span>
+                  </div>
+                  <span>{formatDateTime(draft.updatedAt)}</span>
+                </button>
+              ))}
+              {parkedDrafts.length === 0 ? <p className="empty-state">Belum ada transaksi parkir.</p> : null}
+            </div>
+
+            <div className="classic-insights">
+              <div className="classic-queue-header">
+                <span>Highlight display</span>
+                <Icon name="spark" className="small-icon" />
+              </div>
+              {classicHighlights.map((display) => (
+                <div className="insight-row" key={display.id}>
+                  <div>
+                    <strong>{display.name}</strong>
+                    <span>{display.stockNote}</span>
+                  </div>
+                  <em>{formatCurrency(display.pricePerKg)}</em>
+                </div>
               ))}
             </div>
           </section>
