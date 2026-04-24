@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/lib/format.ts","./src/lib/pos-store.ts","./test/pos-store.test.ts","./test/setup.ts"],"version":"5.9.3"}
