@@ -1,0 +1,563 @@
+.viewport {
+  height: 100vh;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.shell {
+  height: 100vh;
+  min-width: 1180px;
+  padding: 20px;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 240px;
+  gap: 16px;
+  height: calc(100vh - 40px);
+  min-height: 760px;
+}
+
+.lane {
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+  min-height: 0;
+}
+
+.queuePanel {
+  grid-template-rows: auto auto 1fr auto;
+  height: 100%;
+  overflow: hidden;
+}
+
+.catalogPanel {
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+}
+
+.inputPanel {
+  grid-template-rows: auto auto auto 1fr auto;
+  height: 100%;
+  align-content: start;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #fff;
+  color: #6b7280;
+}
+
+.headerIcon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+}
+
+.headerCopy {
+  display: grid;
+  gap: 2px;
+}
+
+.headerCopy strong {
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.headerCopy span {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.2;
+}
+
+.slotTabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.slotTab {
+  min-height: 44px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #6b7280;
+  font: inherit;
+  font-weight: 600;
+}
+
+.slotTabActive {
+  border-color: rgba(45, 91, 255, 0.28);
+  background: rgba(45, 91, 255, 0.08);
+  color: #1d46d0;
+}
+
+.queueList {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.queueEmpty {
+  padding: 18px 16px;
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.queueItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.34);
+}
+
+.queueCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.queueMainline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.queueMainline strong,
+.queuePrice {
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.queuePrice {
+  font-weight: 700;
+  color: #111827;
+}
+
+.queueWeight {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.queueDelete {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(239, 68, 68, 0.18);
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.08);
+  color: #dc2626;
+}
+
+.queueDelete svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+
+.queueFooter {
+  display: grid;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.queueTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.queueTotal span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.queueTotal strong {
+  font-size: 16px;
+}
+
+.queueActions {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 10px;
+}
+
+.ghostButton,
+.solidButton,
+.disabledButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.ghostButton {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.86);
+  color: #6b7280;
+}
+
+.solidButton {
+  border: 1px solid rgba(45, 91, 255, 0.16);
+  background: linear-gradient(135deg, #2d5bff 0%, #1d46d0 100%);
+  color: #fff;
+}
+
+.disabledButton {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(191, 219, 254, 0.18);
+  color: rgba(45, 91, 255, 0.55);
+}
+
+.ghostButton svg,
+.solidButton svg,
+.disabledButton svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+}
+
+.catalogNav {
+  display: grid;
+  gap: 10px;
+}
+
+.catalogTopbar,
+.filterRow,
+.subfilterRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.catalogTopbar {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.searchGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.searchGhost svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+
+.filterPill,
+.subfilterPill {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: inherit;
+  color: #6b7280;
+}
+
+.filterPill {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.subfilterPill {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.filterPillActive,
+.subfilterPillActive {
+  border-color: rgba(45, 91, 255, 0.24);
+  background: rgba(45, 91, 255, 0.08);
+  color: #1d46d0;
+}
+
+.catalogGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  padding-right: 4px;
+}
+
+.fruitCard {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+  text-align: left;
+}
+
+.fruitCardSelected {
+  border-color: rgba(45, 91, 255, 0.28);
+  background: rgba(45, 91, 255, 0.08);
+}
+
+.fruitVisual,
+.selectedVisual {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: white;
+}
+
+.fruitVisual {
+  aspect-ratio: 1 / 1;
+}
+
+.selectedVisual {
+  height: 112px;
+}
+
+.fruitIcon {
+  font-size: 38px;
+  line-height: 1;
+}
+
+.fruitCopy,
+.selectedCopy {
+  display: grid;
+  gap: 2px;
+}
+
+.fruitCopy strong,
+.selectedCopy strong {
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.fruitCopy span,
+.selectedCopy span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.selectedPanel {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.emptySelected {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  min-height: 202px;
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  color: #6b7280;
+}
+
+.emptySelected svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.9;
+}
+
+.emptySelected strong {
+  display: block;
+  color: #172033;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.infoStack {
+  display: grid;
+  gap: 8px;
+}
+
+.infoRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.infoRow span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.infoRow strong {
+  justify-self: end;
+  font-size: 15px;
+  line-height: 1.1;
+}
+
+.editPriceButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: none;
+  color: #6b7280;
+}
+
+.editPriceButton svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+
+.metricBox {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.metricBox span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.metricBox strong {
+  font-size: 18px;
+}
+
+.metricActive {
+  border-color: rgba(45, 91, 255, 0.28);
+  background: #edf3ff;
+}
+
+.metricActive strong {
+  color: #2d5bff;
+}
+
+.keypadPanel {
+  display: grid;
+  gap: 8px;
+  align-self: end;
+}
+
+.keypadHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.keypadHeading span {
+  color: #172033;
+  font-weight: 700;
+}
+
+.keypadGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.keypadButton {
+  min-height: 40px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #172033;
+  font: inherit;
+  font-weight: 700;
+}
+
+.keypadButton:disabled {
+  color: rgba(107, 114, 128, 0.45);
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.addButton {
+  min-height: 46px;
+}
+
+.appleRed {
+  background: linear-gradient(145deg, #ff8a8a 0%, #e03f55 100%);
+}
+
+.orangeGold {
+  background: linear-gradient(145deg, #ffc16f 0%, #f28b26 100%);
+}
+
+.greenLime {
+  background: linear-gradient(145deg, #a7e857 0%, #41b74a 100%);
+}
+
+.purplePlum {
+  background: linear-gradient(145deg, #bf9aff 0%, #6d53d6 100%);
+}
+
+.brownEarth {
+  background: linear-gradient(145deg, #d7c0aa 0%, #997153 100%);
+}
+
+.pinkRose {
+  background: linear-gradient(145deg, #ffb4ca 0%, #ff6187 100%);
+}
+
+.goldSnake {
+  background: linear-gradient(145deg, #d4b58b 0%, #9b6f42 100%);
+}
+
+.greenSoft {
+  background: linear-gradient(145deg, #9ceab7 0%, #27b573 100%);
+}
