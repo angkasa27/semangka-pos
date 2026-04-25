@@ -32,7 +32,6 @@ function createDraft(index: number): SaleDraft {
   return {
     id: `draft-${index}`,
     label: `Draf ${index}`,
-    status: "active",
     items: [],
     itemTypeCount: 0,
   };
@@ -52,6 +51,64 @@ function rebuildDraft(draft: SaleDraft): SaleDraft {
     ...draft,
     itemTypeCount: new Set(draft.items.map((item) => item.displayId)).size,
   };
+}
+
+function isDraftEmpty(draft: SaleDraft) {
+  return draft.items.length === 0;
+}
+
+function findEmptyDraftIndex(drafts: SaleDraft[]) {
+  return drafts.findIndex(isDraftEmpty);
+}
+
+function findNearestFilledDraftIndex(drafts: SaleDraft[], fromIndex: number) {
+  let bestIndex = -1;
+  let bestDistance = Number.POSITIVE_INFINITY;
+
+  drafts.forEach((draft, index) => {
+    if (isDraftEmpty(draft)) {
+      return;
+    }
+
+    const distance = Math.abs(index - fromIndex);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestIndex = index;
+    }
+  });
+
+  return bestIndex;
+}
+
+function ensureSingleEmptyDraft(
+  drafts: SaleDraft[],
+  nextDraftNumber: number,
+  preferredEmptyIndex?: number,
+) {
+  const emptyIndexes = drafts
+    .map((draft, index) => (isDraftEmpty(draft) ? index : -1))
+    .filter((index) => index !== -1);
+
+  if (emptyIndexes.length === 0) {
+    if (
+      preferredEmptyIndex != null &&
+      preferredEmptyIndex >= 0 &&
+      preferredEmptyIndex <= drafts.length
+    ) {
+      const nextDrafts = [...drafts];
+      nextDrafts.splice(preferredEmptyIndex, 0, createDraft(nextDraftNumber));
+      return nextDrafts;
+    }
+
+    return [...drafts, createDraft(nextDraftNumber)];
+  }
+
+  const keepIndex =
+    preferredEmptyIndex != null && emptyIndexes.includes(preferredEmptyIndex)
+      ? preferredEmptyIndex
+      : emptyIndexes[0];
+
+  return drafts.filter((draft, index) => !isDraftEmpty(draft) || index === keepIndex);
 }
 
 function buildFilterLevels(
@@ -188,16 +245,28 @@ function withActions(
     },
     parkActiveDraft: () => {
       set((state) => {
-        const nextIndex = getNextDraftNumber(state.drafts);
-        const drafts: SaleDraft[] = state.drafts.map((draft) =>
-          draft.id === state.activeDraftId ? { ...draft, status: "parked" } : draft,
+        const activeDraftIndex = state.drafts.findIndex(
+          (draft) => draft.id === state.activeDraftId,
         );
-        const freshDraft = createDraft(nextIndex);
+        const activeDraft = activeDraftIndex >= 0 ? state.drafts[activeDraftIndex] : null;
+
+        if (!activeDraft || isDraftEmpty(activeDraft)) {
+          return state;
+        }
+
+        const emptyIndex = findEmptyDraftIndex(state.drafts);
+        const nextIndex = getNextDraftNumber(state.drafts);
+        const drafts =
+          emptyIndex === -1
+            ? [...state.drafts, createDraft(nextIndex)]
+            : state.drafts;
+        const nextActiveDraft =
+          drafts[findEmptyDraftIndex(drafts)] ?? drafts[drafts.length - 1];
 
         return buildComputedState({
           ...state,
-          drafts: [...drafts, freshDraft],
-          activeDraftId: freshDraft.id,
+          drafts,
+          activeDraftId: nextActiveDraft.id,
           selectedItemId: null,
           weightInput: "",
         });
@@ -317,7 +386,7 @@ function withActions(
     },
     removeDraftLineItem: (itemId) => {
       set((state) => {
-        const drafts = state.drafts.map((draft) =>
+        const updatedDrafts = state.drafts.map((draft) =>
           draft.id === state.activeDraftId
             ? {
                 ...draft,
@@ -325,10 +394,29 @@ function withActions(
               }
             : draft,
         );
+        const activeDraftIndex = updatedDrafts.findIndex(
+          (draft) => draft.id === state.activeDraftId,
+        );
+        const nextDrafts = ensureSingleEmptyDraft(
+          updatedDrafts,
+          getNextDraftNumber(updatedDrafts),
+          activeDraftIndex >= 0 && isDraftEmpty(updatedDrafts[activeDraftIndex])
+            ? activeDraftIndex
+            : undefined,
+        );
+
+        let nextActiveDraftId = state.activeDraftId;
+        if (!nextDrafts.find((draft) => draft.id === nextActiveDraftId)) {
+          const nearestFilledIndex = findNearestFilledDraftIndex(nextDrafts, activeDraftIndex);
+          nextActiveDraftId =
+            (nearestFilledIndex >= 0 ? nextDrafts[nearestFilledIndex] : nextDrafts[findEmptyDraftIndex(nextDrafts)])?.id ??
+            nextDrafts[0].id;
+        }
 
         return buildComputedState({
           ...state,
-          drafts,
+          drafts: nextDrafts,
+          activeDraftId: nextActiveDraftId,
         });
       });
     },
@@ -492,21 +580,50 @@ function withActions(
     },
     completeCheckout: () => {
       set((state) => {
-        const remainingDrafts = state.drafts.filter(
+        const activeDraftIndex = state.drafts.findIndex(
+          (draft) => draft.id === state.activeDraftId,
+        );
+        if (activeDraftIndex === -1) {
+          return state;
+        }
+
+        const activeDraft = state.drafts[activeDraftIndex];
+        const otherDrafts = state.drafts.filter(
           (draft) => draft.id !== state.activeDraftId,
         );
-        const nextDraft =
-          remainingDrafts.find((draft) => draft.status === "active") ??
-          createDraft(getNextDraftNumber(state.drafts));
+        const existingEmptyIndex = findEmptyDraftIndex(otherDrafts);
         const drafts =
-          remainingDrafts.find((draft) => draft.id === nextDraft.id) != null
-            ? remainingDrafts
-            : [...remainingDrafts, nextDraft];
+          existingEmptyIndex === -1
+            ? (() => {
+                const recycledDraft: SaleDraft = {
+                  ...activeDraft,
+                  items: [],
+                  itemTypeCount: 0,
+                };
+                const nextDrafts = [...otherDrafts];
+                nextDrafts.splice(
+                  Math.min(activeDraftIndex, nextDrafts.length),
+                  0,
+                  recycledDraft,
+                );
+                return nextDrafts;
+              })()
+            : ensureSingleEmptyDraft(
+                otherDrafts,
+                getNextDraftNumber(state.drafts),
+                existingEmptyIndex,
+              );
+
+        const nearestFilledIndex = findNearestFilledDraftIndex(drafts, activeDraftIndex);
+        const fallbackEmptyIndex = findEmptyDraftIndex(drafts);
+        const nextActiveDraftId =
+          (nearestFilledIndex >= 0 ? drafts[nearestFilledIndex] : drafts[fallbackEmptyIndex])?.id ??
+          drafts[0].id;
 
         return buildComputedState({
           ...state,
           drafts,
-          activeDraftId: nextDraft.id,
+          activeDraftId: nextActiveDraftId,
           selectedItemId: null,
           weightInput: "",
           checkout: {

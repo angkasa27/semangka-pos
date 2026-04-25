@@ -10,8 +10,8 @@ export function formatWeight(value: number) {
 
 export function formatInputWeight(input: string) {
   if (!input) {
-    return "0";
+    return "0 kg";
   }
 
-  return input;
+  return `${input} kg`;
 }

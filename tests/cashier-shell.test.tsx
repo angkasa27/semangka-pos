@@ -3,6 +3,10 @@ import { describe, expect, test } from "vitest";
 import { CashierApp } from "@/features/cashier/cashier-app";
 
 describe("cashier shell", () => {
+  function getSlotButtons() {
+    return screen.getAllByRole("button", { name: /^Slot \d+, \d+ jenis$/ });
+  }
+
   test("renders the three core panels", () => {
     render(<CashierApp />);
 
@@ -24,13 +28,27 @@ describe("cashier shell", () => {
     render(<CashierApp />);
 
     const addButton = screen.getByRole("button", { name: "Tambah" }) as HTMLButtonElement;
+    const editPriceButton = screen.getByRole("button", { name: "Edit harga" }) as HTMLButtonElement;
+    const saveButton = screen.getByRole("button", { name: "Simpan" }) as HTMLButtonElement;
     expect(addButton.disabled).toBe(true);
+    expect(editPriceButton.disabled).toBe(true);
+    expect(saveButton.disabled).toBe(true);
+    expect(screen.getByText("Berat")).toBeTruthy();
+    expect(screen.getByText("0 kg")).toBeTruthy();
+
+    const emptyPreview = screen.getByTestId("item-preview");
+    expect(emptyPreview.className).toContain("min-h-[184px]");
 
     fireEvent.click(screen.getByRole("button", { name: "Buah" }));
     fireEvent.click(screen.getByRole("button", { name: "Semangka" }));
     fireEvent.click(screen.getByRole("button", { name: "Semangka Tanpa Biji Rp 20000 per kg" }));
 
     expect(addButton.disabled).toBe(false);
+    expect(editPriceButton.disabled).toBe(false);
+    expect(saveButton.disabled).toBe(true);
+
+    const selectedPreview = screen.getByTestId("item-preview");
+    expect(selectedPreview.className).toContain("min-h-[184px]");
 
     fireEvent.click(screen.getByRole("button", { name: "7" }));
     fireEvent.click(screen.getByRole("button", { name: "." }));
@@ -38,7 +56,43 @@ describe("cashier shell", () => {
     fireEvent.click(addButton);
 
     expect(addButton.disabled).toBe(true);
+    expect(editPriceButton.disabled).toBe(true);
+    expect(saveButton.disabled).toBe(false);
     expect(screen.getByText("Belum ada item dipilih")).toBeTruthy();
+    expect(screen.getByText("0 kg")).toBeTruthy();
+  });
+
+  test("parking and checkout keep slot numbering tight with one empty slot maximum", () => {
+    render(<CashierApp />);
+
+    expect(getSlotButtons()).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Buah" }));
+    fireEvent.click(screen.getByRole("button", { name: "Semangka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Semangka Tanpa Biji Rp 20000 per kg" }));
+    fireEvent.click(screen.getByRole("button", { name: "1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tambah" }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan" }));
+
+    expect(getSlotButtons()).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Semangka Tanpa Biji Rp 20000 per kg" }));
+    fireEvent.click(screen.getByRole("button", { name: "2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tambah" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Slot 1, 1 jenis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Checkout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Selesaikan" }));
+
+    expect(getSlotButtons()).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Slot 2, 1 jenis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Checkout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Selesaikan" }));
+
+    expect(getSlotButtons()).toHaveLength(1);
   });
 
   test("opens checkout with quick cash chips and keypad", () => {

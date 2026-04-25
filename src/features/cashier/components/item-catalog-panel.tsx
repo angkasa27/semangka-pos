@@ -1,76 +1,91 @@
 "use client";
 
-import { Grid2x2Icon, SearchIcon } from "lucide-react";
+import { ScanSearchIcon } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  CashierPanel,
+  fruitToneClasses,
+} from "@/features/cashier/components/cashier-ui";
 import { formatRupiah } from "@/features/cashier/format";
 import {
   getCatalogItemAriaLabel,
   useCashierStore,
 } from "@/features/cashier/store/use-cashier-store";
 import { cn } from "@/lib/utils";
-import styles from "@/features/cashier/components/cashier-screen.module.css";
+
+const ALL_FILTER_VALUE = "__all__";
 
 export function ItemCatalogPanel() {
   const filterLevels = useCashierStore((state) => state.filterLevels);
-  const visibleCatalogItems = useCashierStore((state) => state.visibleCatalogItems);
+  const visibleCatalogItems = useCashierStore(
+    (state) => state.visibleCatalogItems,
+  );
   const selectedItemId = useCashierStore((state) => state.selectedItemId);
-  const selectFilterOption = useCashierStore((state) => state.selectFilterOption);
+  const selectFilterOption = useCashierStore(
+    (state) => state.selectFilterOption,
+  );
   const selectCatalogItem = useCashierStore((state) => state.selectCatalogItem);
 
   return (
-    <section className={cn(styles.panel, styles.catalogPanel)}>
-      <div className={styles.catalogNav}>
-        <div className={styles.catalogTopbar}>
-          <div className={styles.panelHeader}>
-            <span className={styles.headerIcon}>
-              <Grid2x2Icon />
-            </span>
-            <div className={styles.headerCopy}>
-              <strong>Pilih Barang</strong>
-              <span>Jelajahi kategori atau pilih langsung.</span>
-            </div>
-          </div>
-          <div className={styles.searchGhost}>
-            <SearchIcon />
-            Cari barang
-          </div>
-        </div>
-
+    <CashierPanel
+      title="Pilih Barang"
+      description="Jelajahi kategori atau pilih langsung."
+      icon={ScanSearchIcon}
+      className="grid-rows-[auto_1fr]"
+      contentClassName="min-h-0"
+    >
+      <div className="grid gap-3">
         {filterLevels.map((level, index) => {
-          const pillClass = index === 0 ? styles.filterPill : styles.subfilterPill;
-          const activeClass = index === 0 ? styles.filterPillActive : styles.subfilterPillActive;
+          const value = level.selectedId
+            ? [level.selectedId]
+            : level.allLabel
+              ? [ALL_FILTER_VALUE]
+              : [];
 
           return (
-            <div
+            <ToggleGroup
               key={level.id}
-              className={index === 0 ? styles.filterRow : styles.subfilterRow}
+              value={value}
+              spacing={8}
+              size="sm"
+              className="flex w-full flex-wrap gap-2"
+              onValueChange={(nextValue) => {
+                const nextSelection = nextValue[0];
+                selectFilterOption(
+                  index,
+                  nextSelection && nextSelection !== ALL_FILTER_VALUE
+                    ? nextSelection
+                    : null,
+                );
+              }}
             >
               {level.allLabel ? (
-                <button
-                  type="button"
-                  className={cn(pillClass, !level.selectedId && activeClass)}
+                <ToggleGroupItem
+                  value={ALL_FILTER_VALUE}
                   aria-label={level.allLabel}
-                  onClick={() => selectFilterOption(index, null)}
+                  variant="outline"
+                  className="rounded-full"
                 >
                   {level.allLabel}
-                </button>
+                </ToggleGroupItem>
               ) : null}
               {level.options.map((option) => (
-                <button
+                <ToggleGroupItem
                   key={option.id}
-                  type="button"
-                  className={cn(pillClass, option.id === level.selectedId && activeClass)}
+                  value={option.id}
                   aria-label={option.label}
-                  onClick={() => selectFilterOption(index, option.id)}
+                  variant="outline"
+                  className="rounded-full"
                 >
                   {option.label}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           );
         })}
       </div>
 
-      <div className={styles.catalogGrid}>
+      <div className="grid min-h-0 flex-1 grid-cols-3 content-start gap-3 overflow-y-auto pr-1">
         {visibleCatalogItems.map((item) => {
           const selected = item.id === selectedItemId;
 
@@ -78,21 +93,36 @@ export function ItemCatalogPanel() {
             <button
               key={item.id}
               type="button"
-              className={cn(styles.fruitCard, selected && styles.fruitCardSelected)}
+              className={cn(
+                "grid gap-3 rounded-[20px] border border-border/85 bg-card px-3 py-3 text-left shadow-[0_10px_22px_-20px_rgba(15,23,42,0.24)] transition-[border-color,background-color,transform,box-shadow] hover:border-primary/25 active:translate-y-px",
+                selected &&
+                  "border-primary bg-primary/10 shadow-[0_12px_22px_-20px_rgba(45,91,255,0.42)]",
+              )}
               aria-label={getCatalogItemAriaLabel(item)}
               onClick={() => selectCatalogItem(item.id)}
             >
-              <div className={cn(styles.fruitVisual, styles[item.imageTone as keyof typeof styles])}>
-                <span className={styles.fruitIcon}>{item.imageEmoji}</span>
+              <div
+                className={cn(
+                  "grid aspect-square place-items-center rounded-lg text-white",
+                  fruitToneClasses[item.imageTone] ?? fruitToneClasses.pinkRose,
+                )}
+              >
+                <span className="text-[40px] leading-none">
+                  {item.imageEmoji}
+                </span>
               </div>
-              <div className={styles.fruitCopy}>
-                <strong>{item.name}</strong>
-                <span className={styles.queuePrice}>{formatRupiah(item.pricePerKg)}/kg</span>
+              <div className="grid gap-1">
+                <strong className="truncate text-[15px] leading-5 font-semibold">
+                  {item.name}
+                </strong>
+                <span className="text-[13px] leading-5 font-semibold text-muted-foreground">
+                  {formatRupiah(item.pricePerKg)}/kg
+                </span>
               </div>
             </button>
           );
         })}
       </div>
-    </section>
+    </CashierPanel>
   );
 }

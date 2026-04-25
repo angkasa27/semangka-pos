@@ -31,7 +31,6 @@ export type DraftLineItem = {
 export type SaleDraft = {
   id: string;
   label: string;
-  status: "active" | "parked";
   items: DraftLineItem[];
   itemTypeCount: number;
 };

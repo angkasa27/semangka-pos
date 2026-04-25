@@ -1,105 +1,131 @@
 "use client";
 
-import { PencilLineIcon, PlusIcon, ScaleIcon } from "lucide-react";
-import { Keypad } from "@/features/cashier/components/keypad";
 import {
-  formatInputWeight,
-  formatRupiah,
-} from "@/features/cashier/format";
+  HandPlatterIcon,
+  PencilLineIcon,
+  PlusIcon,
+  ScaleIcon,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  CashierEmptyState,
+  CashierMetricField,
+  CashierPanel,
+  fruitToneClasses,
+} from "@/features/cashier/components/cashier-ui";
+import { formatInputWeight, formatRupiah } from "@/features/cashier/format";
+import { CashierKeypad } from "@/features/cashier/components/keypad";
 import { useCashierStore } from "@/features/cashier/store/use-cashier-store";
 import { cn } from "@/lib/utils";
-import styles from "@/features/cashier/components/cashier-screen.module.css";
 
 export function ItemInputPanel() {
   const selectedItem = useCashierStore((state) => state.selectedItem);
   const weightInput = useCashierStore((state) => state.weightInput);
   const liveSubtotal = useCashierStore((state) => state.liveSubtotal);
   const appendWeightKey = useCashierStore((state) => state.appendWeightKey);
-  const addSelectedItemToDraft = useCashierStore((state) => state.addSelectedItemToDraft);
+  const addSelectedItemToDraft = useCashierStore(
+    (state) => state.addSelectedItemToDraft,
+  );
   const openPriceEdit = useCashierStore((state) => state.openPriceEdit);
   const disabled = !selectedItem;
 
   return (
-    <section className={cn(styles.panel, styles.inputPanel)}>
-      <div className={styles.panelHeader}>
-        <span className={styles.headerIcon}>
-          <ScaleIcon />
-        </span>
-        <div className={styles.headerCopy}>
-          <strong>Input Barang</strong>
-          <span>Atur harga, berat, dan total</span>
-        </div>
-      </div>
-
-      {selectedItem ? (
-        <div className={styles.selectedPanel}>
-          <div className={styles.selectedCopy}>
-            <strong>{selectedItem.name}</strong>
-            <span>{formatRupiah(selectedItem.pricePerKg)}/kg</span>
+    <CashierPanel
+      title="Input Barang"
+      description="Atur harga dan berat"
+      icon={ScaleIcon}
+      className="grid-rows-[auto_auto_1fr_auto]"
+      contentClassName="min-h-0"
+      footer={
+        <div className="w-full space-y-3">
+          <div className="mt-auto grid gap-2">
+            <div className="flex items-center justify-between gap-3 text-[13px]">
+              <span className="font-semibold text-foreground">Input berat</span>
+              <small className="text-muted-foreground">Tetap fokus di kg</small>
+            </div>
+            <CashierKeypad onKeyPress={appendWeightKey} disabled={disabled} />
           </div>
-          <div className={cn(styles.selectedVisual, styles[selectedItem.imageTone as keyof typeof styles])}>
-            <span className={styles.fruitIcon}>{selectedItem.imageEmoji}</span>
+          <Button
+            className="w-full"
+            disabled={disabled || !weightInput}
+            onClick={addSelectedItemToDraft}
+          >
+            <PlusIcon data-icon="inline-start" />
+            Tambah
+          </Button>
+        </div>
+      }
+    >
+      {selectedItem ? (
+        <div
+          data-testid="item-preview"
+          className="grid min-h-[184px] gap-3 rounded-[20px] border border-border/85 bg-background/92 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.82)]"
+        >
+          {/* <div className="grid gap-0.5">
+            <strong className="text-[15px] leading-5 font-semibold">
+              {selectedItem.name}
+            </strong>
+            <span className="text-[13px] text-muted-foreground">
+              {formatRupiah(selectedItem.pricePerKg)}/kg
+            </span>
+          </div> */}
+          <div
+            className={cn(
+              "grid min-h-[112px] flex-1 place-items-center rounded-[18px] text-white",
+              fruitToneClasses[selectedItem.imageTone] ??
+                fruitToneClasses.pinkRose,
+            )}
+          >
+            <span className="text-[42px] leading-none">
+              {selectedItem.imageEmoji}
+            </span>
           </div>
         </div>
       ) : (
-        <div className={styles.emptySelected}>
-          <ScaleIcon />
-          <div>
-            <strong>Belum ada item dipilih</strong>
-            Pilih display dari panel tengah untuk mulai menimbang.
-          </div>
-        </div>
+        <CashierEmptyState
+          testId="item-preview"
+          icon={HandPlatterIcon}
+          title="Belum ada item dipilih"
+          description="Pilih display dari panel tengah untuk mulai menimbang."
+        />
       )}
 
-      <div className={styles.infoStack}>
-        <div className={styles.infoRow}>
-          <span>Harga</span>
-          <strong>{selectedItem ? formatRupiah(selectedItem.pricePerKg) : formatRupiah(0)}</strong>
-          <button
-            type="button"
-            className={styles.editPriceButton}
-            aria-label="Edit harga"
-            disabled={disabled}
-            onClick={openPriceEdit}
-          >
-            <PencilLineIcon />
-          </button>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Total</span>
-          <strong>{formatRupiah(liveSubtotal)}</strong>
-        </div>
-        <div className={cn(styles.metricBox, styles.metricActive)}>
-          <span>Kg</span>
-          <strong>{formatInputWeight(weightInput)}</strong>
-        </div>
-      </div>
-
-      <div className={styles.keypadPanel}>
-        <div className={styles.keypadHeading}>
-          <span>Input berat</span>
-          <small>Tetap fokus di kg</small>
-        </div>
-        <Keypad
-          onKeyPress={appendWeightKey}
+      <div className="grid gap-2">
+        <CashierMetricField
+          label="Harga"
+          value={
+            selectedItem
+              ? formatRupiah(selectedItem.pricePerKg)
+              : formatRupiah(0)
+          }
           disabled={disabled}
-          className={styles.keypadGrid}
-          buttonClassName={styles.keypadButton}
+          action={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-full text-muted-foreground disabled:text-muted-foreground"
+              aria-label="Edit harga"
+              disabled={disabled}
+              onClick={openPriceEdit}
+            >
+              <PencilLineIcon />
+            </Button>
+          }
+        />
+        <CashierMetricField
+          label="Total"
+          value={formatRupiah(liveSubtotal)}
+          disabled={disabled}
+        />
+        <CashierMetricField
+          label="Berat"
+          value={formatInputWeight(weightInput)}
+          active={!disabled}
+          disabled={disabled}
+          valueClassName="text-[15px] font-bold"
         />
       </div>
-
-      <button
-        type="button"
-        className={cn(
-          disabled ? styles.disabledButton : styles.solidButton,
-          styles.addButton,
-        )}
-        disabled={disabled}
-        onClick={addSelectedItemToDraft}
-      >
-        <PlusIcon />
-        Tambah
-      </button>
-    </section>
+    </CashierPanel>
   );
 }
