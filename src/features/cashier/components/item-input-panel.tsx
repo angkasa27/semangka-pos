@@ -86,7 +86,7 @@ export function ItemInputPanel() {
           testId="item-preview"
           icon={HandPlatterIcon}
           title="Belum ada item dipilih"
-          description="Pilih display dari panel tengah untuk mulai menimbang."
+          description="Pilih display dari panel tengah untuk mulai menimbang"
         />
       )}
 

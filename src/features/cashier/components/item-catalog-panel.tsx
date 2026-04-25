@@ -29,7 +29,7 @@ export function ItemCatalogPanel() {
   return (
     <CashierPanel
       title="Pilih Barang"
-      description="Jelajahi kategori atau pilih langsung."
+      description="Jelajahi kategori atau pilih langsung"
       icon={ScanSearchIcon}
       className="grid-rows-[auto_1fr]"
       contentClassName="min-h-0"

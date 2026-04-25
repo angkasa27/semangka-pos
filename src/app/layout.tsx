@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "POS Toko Buah",
-  description: "Kasir tablet touch-first untuk operasional toko buah.",
+  description: "Kasir tablet touch-first untuk operasional toko buah",
 };
 
 export default function RootLayout({

@@ -35,7 +35,7 @@ export function RunningTransactionsPanel() {
   return (
     <CashierPanel
       title="Transaksi Berjalan"
-      description="Pilih draft aktif dan lanjutkan transaksi."
+      description="Daftar transaksi berjalan"
       icon={ShoppingBasketIcon}
       className="grid-rows-[auto_1fr_auto]"
       contentClassName="min-h-0"
@@ -50,7 +50,11 @@ export function RunningTransactionsPanel() {
             </strong>
           </div>
           <div className="grid grid-cols-[108px_minmax(0,1fr)] gap-3">
-            <Button variant="secondary" disabled={!canSave} onClick={parkActiveDraft}>
+            <Button
+              variant="secondary"
+              disabled={!canSave}
+              onClick={parkActiveDraft}
+            >
               <ArchiveIcon data-icon="inline-start" />
               Simpan
             </Button>
@@ -123,7 +127,7 @@ export function RunningTransactionsPanel() {
           <CashierEmptyState
             icon={ShoppingBasketIcon}
             title="Draft kosong"
-            description="Pilih item dari panel tengah untuk mulai transaksi."
+            description="Pilih item dari panel tengah untuk mulai transaksi"
             className="min-h-[140px]"
           />
         )}
