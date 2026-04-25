@@ -43,7 +43,7 @@ describe("cashier shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Semangka" }));
     fireEvent.click(screen.getByRole("button", { name: "Semangka Tanpa Biji Rp 20000 per kg" }));
 
-    expect(addButton.disabled).toBe(false);
+    expect(addButton.disabled).toBe(true);
     expect(editPriceButton.disabled).toBe(false);
     expect(saveButton.disabled).toBe(true);
 
@@ -53,6 +53,9 @@ describe("cashier shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "7" }));
     fireEvent.click(screen.getByRole("button", { name: "." }));
     fireEvent.click(screen.getByRole("button", { name: "5" }));
+
+    expect(addButton.disabled).toBe(false);
+
     fireEvent.click(addButton);
 
     expect(addButton.disabled).toBe(true);
@@ -109,5 +112,19 @@ describe("cashier shell", () => {
     expect(screen.getByRole("button", { name: "Pas" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "50rb" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "200rb" })).toBeTruthy();
+  });
+
+  test("opens price edit sheet from the input panel", () => {
+    render(<CashierApp />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Buah" }));
+    fireEvent.click(screen.getByRole("button", { name: "Semangka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Semangka Tanpa Biji Rp 20000 per kg" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit harga" }));
+
+    expect(screen.getByText("Ubah Harga Aktif")).toBeTruthy();
+    expect(screen.getByText("Atur harga aktif item")).toBeTruthy();
+    expect(screen.getByText("Harga baru")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Simpan Harga" })).toBeTruthy();
   });
 });

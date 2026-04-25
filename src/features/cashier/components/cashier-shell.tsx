@@ -3,7 +3,7 @@
 import { CheckoutOverlay } from "@/features/cashier/components/checkout-overlay";
 import { ItemCatalogPanel } from "@/features/cashier/components/item-catalog-panel";
 import { ItemInputPanel } from "@/features/cashier/components/item-input-panel";
-import { PriceEditDrawer } from "@/features/cashier/components/price-edit-drawer";
+import { PriceEditSheet } from "@/features/cashier/components/price-edit-sheet";
 import { RunningTransactionsPanel } from "@/features/cashier/components/running-transactions-panel";
 
 export function CashierShell() {
@@ -24,7 +24,7 @@ export function CashierShell() {
           </div>
         </div>
       </div>
-      <PriceEditDrawer />
+      <PriceEditSheet />
       <CheckoutOverlay />
     </>
   );

@@ -53,7 +53,7 @@ export function CashierPanel({
       )}
     >
       <CardHeader className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-3 gap-y-0 px-4 pt-4 pb-0">
-        <div className="flex size-10 items-center justify-center rounded-2xl border border-border/85 bg-background/95 text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <div className="flex size-10 items-center justify-center rounded-lg border border-border/85 bg-background/95 text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
           <Icon className="size-[18px]" />
         </div>
         <div className="flex min-w-0 flex-col gap-0.5 pt-0.5">
